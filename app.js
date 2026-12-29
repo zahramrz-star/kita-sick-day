@@ -181,7 +181,7 @@ const PAGES = {
       <div class="step"><button id="b-less" data-a="less" aria-label="${L('Fewer places', 'Weniger Plätze')}">−</button><b aria-live="polite">${s.places}</b><button id="b-more" data-a="more" aria-label="${L('More places', 'Mehr Plätze')}">+</button><span>${L(`of ${here().length} expected children`, `von ${here().length} erwarteten Kindern`)}</span></div>
       <p class="soft">${L('There is no fixed legal number per day. You and your operator decide, because you are responsible for supervision.', 'Für den einzelnen Tag gibt es keine feste gesetzliche Zahl. Sie und Ihr Träger entscheiden, denn Sie tragen die Aufsichtspflicht.')}</p>
       <div class="tight"><h3>${L('How much time is there?', 'Wie viel Zeit ist noch?')}</h3></div>
-      ${[['eve', L('It is for tomorrow', 'Es geht um morgen'), L('First we ask every family whether they need a place.', 'Zuerst fragen wir alle Familien, ob sie einen Platz brauchen.')], ['am', L('It is this morning', 'Es ist heute Morgen passiert'), L('No time to ask. Places go out straight away in the agreed order.', 'Keine Zeit zum Fragen. Die Plätze gehen sofort nach der vereinbarten Reihenfolge raus.')]].map(([v, t, d]) => `<button class="pick" id="b-when${v}" data-a="when" data-v="${v}" aria-pressed="${s.when === v}"><span class="g">${t}<small>${d}</small></span>${s.when === v ? I('check') : ''}</button>`).join('')}
+      ${[['eve', L('It is for tomorrow', 'Es geht um morgen'), L('First we ask every family whether they need a place.', 'Zuerst fragen wir alle Familien, ob sie einen Platz brauchen.')], ['am', L('It is this morning', 'Es ist heute Morgen passiert'), L('No time to ask. Places go out straight away in the agreed order.', 'Keine Zeit zum Fragen. Die Plätze werden sofort nach der vereinbarten Reihenfolge vergeben.')]].map(([v, t, d]) => `<button class="pick" id="b-when${v}" data-a="when" data-v="${v}" aria-pressed="${s.when === v}"><span class="g">${t}<small>${d}</small></span>${s.when === v ? I('check') : ''}</button>`).join('')}
       <div class="row">${back}${B('askhelp', L('Continue', 'Weiter'), 'go')}</div></div>`;
     if (s.step === 3) {
       const a = helpers(), yes = a.find(k => k.vol === true);
@@ -214,7 +214,7 @@ const PAGES = {
   abs() {
     const a = s.kids.filter(k => k.abs);
     return head(L('Children away tomorrow', 'Kinder, die morgen fehlen'), L('Reported by the parents, without a phone call.', 'Von den Eltern gemeldet, ganz ohne Anruf.')) + `<div class="stack"><ul class="list">${a.map(k => `<li>${avatar(k)}<div class="g"><b>${k.name}</b><small>${GROUP()[k.group]} · ${SPAN()[k.abs.d]} · ${k.abs.now ? L('just now', 'gerade eben') : L('reported at 14:20', 'gemeldet um 14:20 Uhr')}</small></div><span class="tag ${k.abs.r === 'sick' ? 'no' : ''}">${REASON()[k.abs.r]}</span></li>`).join('') || `<li>${L('Nobody has been reported absent.', 'Es ist niemand abgemeldet.')}</li>`}</ul>
-      <div class="note stack"><h3>${L('How it works', 'So funktioniert es')}</h3><ol class="nums"><li>${L('A parent opens “Absence” in the app.', 'Ein Elternteil öffnet in der App „Abmelden“.')}</li><li>${L('They choose the day and the reason.', 'Es wählt Tag und Grund.')}</li><li>${L('You see it here at once. The child moves to “Not there” and no longer needs a place.', 'Sie sehen es sofort hier. Das Kind wechselt zu „Nicht da“ und braucht keinen Platz mehr.')}</li></ol>${B('showabs', L('Show it on the phone', 'Auf dem Handy zeigen'))}</div></div>`;
+      <div class="note stack"><h3>${L('How it works', 'So funktioniert es')}</h3><ol class="nums"><li>${L('A parent opens “Absence” in the app.', 'Die Eltern öffnen in der App „Abwesenheit“.')}</li><li>${L('They choose the day and the reason.', 'Dort wählen sie Tag und Grund.')}</li><li>${L('You see it here at once. The child moves to “Not there” and no longer needs a place.', 'Sie sehen es sofort hier. Das Kind wechselt zu „Nicht da“ und braucht keinen Platz mehr.')}</li></ol>${B('showabs', L('Show it on the phone', 'Auf dem Handy zeigen'))}</div></div>`;
   },
 
   pick() {
@@ -243,7 +243,7 @@ const PAGES = {
     const n = s.news.find(x => x.id === s.nv);
     if (n) return newsDetail(n);
     return head(L('Announcements', 'Mitteilungen'), '', B('new', I('plus') + L('New announcement', 'Neue Mitteilung'), 'go')) + `<div class="stack">${s.news.map(n => { const m = members(n).length, a = Object.keys(n.ans).length;
-      return `<button class="post" id="b-opennews${n.id}" data-a="opennews" data-v="${n.id}"><span class="row"><span class="tag">${TYPE()[n.type]}</span><span class="tag">${GROUP()[n.group]}</span>${n.imp ? `<span class="tag no">${L('Important', 'Wichtig')}</span>` : ''}</span><h3>${esc(P(n.t))}</h3>${when(n) ? `<span>${when(n)}</span>` : ''}<span class="soft">${needsAnswer(n) ? L(`${a} of ${m} families answered`, `${a} von ${m} Familien haben geantwortet`) : L(`Read by ${n.seen.length} of ${m} families`, `Von ${n.seen.length} von ${m} Familien gelesen`)}</span><span class="bar" aria-hidden="true"><i style="width:${(needsAnswer(n) ? a : n.seen.length) / m * 100}%;background:var(--blue)"></i></span></button>`; }).join('')}</div>`;
+      return `<button class="post" id="b-opennews${n.id}" data-a="opennews" data-v="${n.id}"><span class="row"><span class="tag">${TYPE()[n.type]}</span><span class="tag">${GROUP()[n.group]}</span>${n.imp ? `<span class="tag no">${L('Important', 'Wichtig')}</span>` : ''}</span><h3>${esc(P(n.t))}</h3>${when(n) ? `<span>${when(n)}</span>` : ''}<span class="soft">${needsAnswer(n) ? L(`${a} of ${m} families answered`, `${a} von ${m} Familien haben geantwortet`) : L(`Read by ${n.seen.length} of ${m} families`, `${n.seen.length} von ${m} Familien haben es gelesen`)}</span><span class="bar" aria-hidden="true"><i style="width:${(needsAnswer(n) ? a : n.seen.length) / m * 100}%;background:var(--blue)"></i></span></button>`; }).join('')}</div>`;
   },
 
   chat() {
@@ -296,7 +296,7 @@ const explain = () => `<details ><summary>${L('Why was it decided this way?', 'W
 
 function status() {
   const k = kid(), n = k.name;
-  if (k.abs) return hero('', L(`${n} is reported absent`, `${n} ist abgemeldet`), `<p>${REASON()[k.abs.r]}, ${SPAN()[k.abs.d].toLowerCase()}. ${L('The Kita knows. You do not need to call.', 'Die Kita weiß Bescheid. Sie müssen nicht anrufen.')}</p>`) + (s.step === 3 && k.days.includes(2) ? helpAsk(k) : '');
+  if (k.abs) return hero('', L(`${n} is reported absent`, `${n} ist abgemeldet`), `<p>${REASON()[k.abs.r]}, ${SPAN()[k.abs.d].replace(/^./, c => c.toLowerCase())}. ${L('The Kita knows. You do not need to call.', 'Die Kita weiß Bescheid. Sie müssen nicht anrufen.')}</p>`) + (s.step === 3 && k.days.includes(2) ? helpAsk(k) : '');
   if (isDone()) {
     if (s.outcome === 'all') return k.vol ? hero('ok', L('Thank you! See you tomorrow', 'Danke! Bis morgen'), `<p>${L('The Kita has confirmed your help. Please come at 8:00.', 'Die Kita hat Ihre Hilfe bestätigt. Bitte kommen Sie um 8:00 Uhr.')}</p>`) : hero('ok', L(`${n} can come`, `${n} kann kommen`), `<p>${L('The Kita is open as usual.', 'Die Kita ist normal geöffnet.')}</p>`);
     if (s.given.includes(n)) return hero('', L('You gave the place back', 'Sie haben den Platz zurückgegeben'), `<p>${L('Thank you. Another child can now come.', 'Danke. Jetzt kann ein anderes Kind kommen.')}</p>`);
@@ -319,7 +319,7 @@ function newsCard(n, preview) {
   if (n.type === 'info') act = n.seen.includes(i) && !preview ? `<span class="tag ok" style="justify-self:start">${I('check')}${L('Read', 'Gelesen')}</span>` : `<div>${B('ans', L('Got it', 'Verstanden'), 'sm', n.id + '-read')}</div>`;
   return `<article class="card"><div class="row">${preview ? `<span class="tag warn">${L('Preview', 'Vorschau')}</span>` : ''}${n.imp ? `<span class="tag no">${L('Important', 'Wichtig')}</span>` : ''}<span class="tag">${TYPE()[n.type]}</span></div><h3>${esc(P(n.t)) || L('Title', 'Titel')}</h3>${cal}<p>${esc(P(n.x))}</p>${needsAnswer(n) && n.until && P(n.until) && (a === undefined || preview) ? `<p class="soft">${L('Please answer by', 'Bitte antworten bis')} ${esc(P(n.until))}</p>` : ''}${act}</article>`;
 }
-const draftNews = () => { const d = s.draft, two = x => [x, x]; return { id: 'p', type: d.type, group: d.group, imp: d.imp, t: two(d.t), x: two(d.x), day: d.day, time: d.time, until: d.until.trim() ? two(d.until) : null, items: d.items.filter(i => i[0].trim()).map(i => [two(i[0]), i[1]]), ans: {}, seen: [], rem: false }; };
+const draftNews = () => { const d = s.draft, two = both; return { id: 'p', type: d.type, group: d.group, imp: d.imp, t: two(d.t), x: two(d.x), day: d.day, time: d.time, until: d.until.trim() ? two(d.until) : null, items: d.items.filter(i => i[0].trim()).map(i => [two(i[0]), i[1]]), ans: {}, seen: [], rem: false }; };
 
 // A choice counts only after the parents tap the blue button
 const choice = () => { const k = kid(); return s.pk?.f === s.fam ? s.pk : { f: s.fam, who: k.who, at: k.at }; };
@@ -361,10 +361,14 @@ const SCREENS = {
 };
 
 /* ---------- guided tour ---------- */
-const CHAPTERS = () => [[0, L('Educator absent', 'Personalausfall')], [5, L('Child absent', 'Kind abmelden')], [7, L('Announcement', 'Mitteilung')], [8, L('Calendar', 'Kalender')], [9, L('Pick-up', 'Abholung')], [10, 'Chat']];
+const CHAPTERS = () => [[0, L('Overview', 'Übersicht')], [1, L('Educator absent', 'Personalausfall')], [7, L('Child absent', 'Kind abmelden')], [9, L('Announcement', 'Mitteilung')], [10, L('Calendar', 'Kalender')], [11, L('Pick-up', 'Abholung')], [12, 'Chat']];
 // Each step: title, explanation, pins. A pin points at one place on the screen and says what happens there.
 const TOUR = () => [
-  [L('An educator is sick', 'Eine Fachkraft fällt aus'), L('You decide how many children you can look after safely, not the app.', 'Wie viele Kinder Sie sicher betreuen können, bestimmen Sie und nicht die App.'),
+  [L('This is where your day starts', 'Hier beginnt Ihr Tag'), L('You see the Kita and the phone of a parent. Imagine that an educator is absent tomorrow.', 'Sie sehen die Kita und das Handy der Eltern. Stellen Sie sich vor: Morgen fällt eine Fachkraft aus.'),
+    [['#b-viewsick', L('Click here', 'Klicken Sie hier'), 'down']]],
+  [L('Who is absent?', 'Wer fällt aus?'), L('Choose the person. In our example it is Frau Lindner.', 'Wählen Sie die Person aus. In unserem Beispiel ist es Frau Lindner.'),
+    [['#b-sick0', L('Click here', 'Klicken Sie hier')]]],
+  [L('How many children can come?', 'Wie viele Kinder können kommen?'), L('You decide how many children you can look after safely, not the app.', 'Wie viele Kinder Sie sicher betreuen können, bestimmen Sie und nicht die App.'),
     [['#pane .step', L('Set the number of places here', 'Hier legen Sie die Plätze fest')]]],
   [L('First, the app looks for help', 'Zuerst sucht die App Hilfe'), L('Only parents who offered Tuesdays get a message. All other families are not disturbed.', 'Nur Eltern, die dienstags helfen können, bekommen eine Nachricht. Alle anderen Familien werden nicht gestört.'),
     [['#phone .push', L('The message arrives here, with a sound', 'Hier kommt die Nachricht an, mit Ton')], ['#pane .list', L('You see the answers here', 'Hier sehen Sie die Antworten')]]],
@@ -416,25 +420,26 @@ const welcome = () => `<div class="veil"><div class="hello" role="dialog" aria-m
   <li><span class="pic">${face(s.kids[3])}${face(s.kids[2])}</span><div><h3>${L('The children', 'Die Kinder')}</h3><p>${L('Who comes tomorrow, and who does not.', 'Wer morgen kommt und wer nicht.')}</p></div></li>
   <li><span class="pic">${LOGO}</span><div><h3>${L('The Kita', 'Die Kita')}</h3><p>${L('This is where you plan and inform families.', 'Hier planen Sie und informieren die Familien.')}</p></div></li>
   <li><span class="pic"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="17" y="6" width="26" height="48" rx="6" fill="#1b2747"/><rect x="20" y="10" width="20" height="38" rx="2" fill="#e9efff"/><path d="M23 16h14v7H23z" fill="#1f4fd1"/></svg></span><div><h3>${L('The parents’ phone', 'Das Handy der Eltern')}</h3><p>${L('Messages arrive here, with a sound.', 'Hier kommen die Nachrichten an, mit Ton.')}</p></div></li></ol>
-  <div class="row">${B('tour', L('Show me in 3 minutes', 'In 3 Minuten zeigen'), 'go')}${B('free', L('Try it myself', 'Selbst ausprobieren'))}</div></div></div>`;
+  <div class="row">${B('tour', L('Start the tour (3 minutes)', 'Tour starten (3 Minuten)'), 'go')}${B('free', L('Try it myself', 'Selbst ausprobieren'))}</div></div></div>`;
 
 function tourTo(i) {
   s = fresh(); run++; s.tour = i;
-  if (i < 5) {
+  if (i === 1) { s.view = 'sick';
+  } else if (i > 1 && i < 7) {
     s.view = 'sick'; act.sick(0);
-    if (i >= 1) act.askhelp();
-    if (i >= 2) { act.nohelp(); if (i > 2) fillNeeds(); }
-    if (i >= 3) act.makelist();
-    if (i === 4) { s.fam = 6; act.sendlist(); s.fam = 6; }
-    if (i === 0 || i === 3 || i === 4) s.push = null;
-  } else if (i < 7) {
+    if (i >= 3) act.askhelp();
+    if (i >= 4) { act.nohelp(); if (i > 4) fillNeeds(); }
+    if (i >= 5) act.makelist();
+    if (i === 6) { s.fam = 6; act.sendlist(); s.fam = 6; }
+    if (i !== 3 && i !== 4) s.push = null;
+  } else if (i === 7 || i === 8) {
     s.view = 'abs'; s.pv = 'abs';
-    if (i === 6) { s.pa.r = 'sick'; act.away(); }
-  } else if (i === 7) {
+    if (i === 8) { s.pa.r = 'sick'; act.away(); }
+  } else if (i === 9) {
     s.view = 'news'; const n = addNews({ ...TEMPLATES.party, group: 'all', imp: false }); n.ans = { 2: '0', 3: '1', 5: '0', 9: '2', 11: 'no' }; n.seen = [2, 3, 5, 9, 11, 0]; s.nv = n.id; push('New announcement', 'Neue Mitteilung');
-  } else if (i === 8) { s.view = 'cal'; s.pv = 'cal'; addNews({ ...TEMPLATES.party, group: 'all', imp: false }); s.cd = '2027-06-10';
-  } else if (i === 9) { s.view = 'pick'; s.pv = 'pick'; s.fam = 3;
-  } else { s.view = 'chat'; s.pv = 'chat'; s.fam = 5; }
+  } else if (i === 10) { s.view = 'cal'; s.pv = 'cal'; addNews({ ...TEMPLATES.party, group: 'all', imp: false }); s.cd = '2027-06-10';
+  } else if (i === 11) { s.view = 'pick'; s.pv = 'pick'; s.fam = 3;
+  } else if (i > 11) { s.view = 'chat'; s.pv = 'chat'; s.fam = 5; }
 }
 
 /* ---------- things that happen on their own ---------- */
@@ -451,17 +456,24 @@ const blank = () => ({ type: 'info', t: '', x: '', day: '', time: '', until: '',
 const told = () => { s.fam = s.open; s.to = 'kita'; s.pv = 'chat'; push('New message from the Kita', 'Neue Nachricht von der Kita', 'chat'); };
 const shift = (queue, name, text) => { if (queue === s.queue) return; s.undo = s.queue; s.queue = queue; s.moved = name; s.toast = text; };
 
+// Template texts exist in both languages. This finds the pair again, so an announcement changes language too.
+const both = x => Object.values(TEMPLATES).flatMap(t => [t.t, t.x, t.until, ...t.items.map(i => i[0])]).find(p => p && p.includes(x)) ?? [x, x];
+function setLang(l) {
+  lang = l; const d = s.draft; if (!d) return;
+  ['t', 'x', 'until'].forEach(f => { d[f] = P(both(d[f])); }); d.items.forEach(it => { it[0] = P(both(it[0])); });
+}
+
 /* ---------- actions ---------- */
 const act = {
   free() { s.hello = false; }, chap(v) { tourTo(+v); },
   tour() { tourTo(0); }, tnext() { if (s.tour < TOUR().length - 1) tourTo(s.tour + 1); else act.tend(); }, tback() { tourTo(s.tour - 1); }, tend() { act.reset(); scrollTo({ top: 0, behavior: 'instant' }); },
-  lang() { lang = lang === 'de' ? 'en' : 'de'; history.replaceState(null, '', '#' + lang); }, snd() { sound = !sound; if (sound) ding(); }, reset() { s = fresh(); run++; },
-  view(v) { s.view = v; s.tour = null; if (v === 'cal') { s.cd = null; s.cm = 5; s.pv = 'cal'; } if (v === 'pick') s.pv = 'pick'; if (v === 'news') s.nv = 'list'; if (v === 'chat') { s.fam = s.open; s.pv = 'chat'; s.to = 'kita'; } },
+  lang() { setLang(lang === 'de' ? 'en' : 'de'); try { history.replaceState(null, '', '#' + lang); } catch { /* some previews do not allow changing the address */ } }, snd() { sound = !sound; if (sound) ding(); }, reset() { s = fresh(); run++; },
+  view(v) { if (s.tour === 0 && v === 'sick') return tourTo(1); s.view = v; s.tour = null; if (v === 'cal') { s.cd = null; s.cm = 5; s.pv = 'cal'; } if (v === 'pick') s.pv = 'pick'; if (v === 'news') s.nv = 'list'; if (v === 'chat') { s.fam = s.open; s.pv = 'chat'; s.to = 'kita'; } },
   goto(v) { const [p, x] = v.split(':'); if (p === 'chat') s.open = +x; act.view(p); if (p === 'news') s.nv = +x; },
   kgo(v) { act.view(v); }, pgo(v) { s.pv = v; },
 
   // sick day
-  sick(i) { s.sick = +i; s.step = 1; },
+  sick(i) { if (s.tour === 1) return tourTo(2); s.sick = +i; s.step = 1; },
   less() { s.places = Math.max(1, s.places - 1); }, more() { s.places = Math.min(here().length, s.places + 1); }, when(v) { s.when = v; },
   askhelp() {
     s.step = 3; const a = helpers(); a.forEach(k => { k.vol = null; });
@@ -496,7 +508,7 @@ const act = {
     const e = { sick: 'sick', holiday: 'holiday', other: 'other reason' }[r], d = { sick: 'krank', holiday: 'Urlaub', other: 'anderer Grund' }[r];
     if (s.queue) { const had = come().some(x => x.name === k.name), up = wait()[0]; s.queue = R.giveBack(s.queue, k.name); s.base = R.giveBack(s.base, k.name); s.undo = s.toast = null; if (had && up && up.name !== k.name) s.moved = up.name; }
     s.places = Math.min(s.places, Math.max(1, here().length));
-    if (s.tour === 5) s.tour = 6;
+    if (s.tour === 7) s.tour = 8;
     tell(`${k.name} is away tomorrow: ${e}`, `${k.name} fehlt morgen: ${d}`, 'abs');
   },
   back() { const k = kid(); k.abs = null; k.need = null; if (s.queue && !isDone()) { s.queue = s.base = R.rank(asking(), s.rules); s.undo = s.toast = null; } else if (s.queue) s.queue = [...s.queue, k]; tell(`${k.name} is coming after all`, `${k.name} kommt doch`, 'abs'); },
@@ -562,7 +574,7 @@ let lastScreen = '';
 function drawPhone() {
   const k = kid(), key = s.fam + s.pv + s.step + s.nv, o = openFor(s.fam).length, m = s.msgs.filter(x => x.f === s.fam && x.to === 'kita').at(-1)?.by === 'k' && s.pv !== 'chat';
   const tab = (v, ic, t, dot) => `<button id="b-ptab${v}" data-a="ptab" data-v="${v}" ${s.pv === v ? 'aria-current="page"' : ''}>${I(ic)}${t}${dot ? '<span class="dot"></span>' : ''}</button>`;
-  const top = set('phone', pushCard(s.push, 'pgo', 'Kita · ' + L('now', 'jetzt')) + `<div class="ph">${avatar(k)}<div class="tight" style="gap:0"><h3>${k.name}</h3><span class="soft">${GROUP()[k.group]}</span></div></div><div class="scr">${SCREENS[s.pv]()}</div><nav class="tabs" aria-label="${L('Parents', 'Eltern')}">${tab('home', 'home', L('Home', 'Start'), o)}${tab('abs', 'off', L('Absence', 'Abmelden'))}${tab('cal', 'cal', L('Calendar', 'Kalender'))}${tab('chat', 'chat', 'Chat', m)}${tab('me', 'me', L('Profile', 'Profil'))}</nav>`);
+  const top = set('phone', pushCard(s.push, 'pgo', 'Kita · ' + L('now', 'jetzt')) + `<div class="ph">${avatar(k)}<div class="tight" style="gap:0"><h3>${k.name}</h3><span class="soft">${GROUP()[k.group]}</span></div></div><div class="scr">${SCREENS[s.pv]()}</div><nav class="tabs" aria-label="${L('Parents', 'Eltern')}">${tab('home', 'home', L('Home', 'Start'), o)}${tab('abs', 'off', L('Absence', 'Abwesenheit'))}${tab('cal', 'cal', L('Calendar', 'Kalender'))}${tab('chat', 'chat', 'Chat', m)}${tab('me', 'me', L('Profile', 'Profil'))}</nav>`);
   if (key === lastScreen && top) $('phone').querySelector('.scr').scrollTop = top; lastScreen = key;
 }
 // Why a child is not at the Kita: [word, style]
@@ -593,13 +605,14 @@ function draw() {
   const ch = CHAPTERS(), now = s.tour === null ? -1 : ch.filter(c => c[0] <= s.tour).length - 1, from = ch[now]?.[0], to = ch[now + 1]?.[0] ?? T.length;
   set('tour', s.tour === null ? '' : `<div class="tour"><div class="chs" role="group" aria-label="${L('Chapters', 'Kapitel')}">${ch.map((c, n) => `<button id="b-chap${c[0]}" data-a="chap" data-v="${c[0]}" class="${n < now ? 'done' : ''}" ${n === now ? 'aria-current="step"' : ''}>${n < now ? I('check') : `<b>${n + 1}</b>`}<span>${c[1]}</span></button>`).join('')}</div><div class="say"><h2>${T[s.tour][0]}</h2><p>${T[s.tour][1]}</p></div><div class="go4"><span class="cnt">${L(`${s.tour + 1} of ${T.length}`, `${s.tour + 1} von ${T.length}`)}</span>${s.tour ? B('tback', I('back'), 'ic', '', `aria-label="${L('Back', 'Zurück')}"`) : ''}${B('tnext', s.tour < T.length - 1 ? L('Next', 'Weiter') : L('Done', 'Fertig'), 'go sm')}${B('tend', I('x'), 'ic', '', `aria-label="${L('End tour', 'Tour beenden')}"`)}</div></div>`);
   document.body.classList.toggle('touring', s.tour !== null); $('hello').innerHTML = s.hello ? welcome() : ''; document.querySelectorAll('header,main,footer').forEach(e => { e.inert = s.hello; });
-  const u = threads().filter(unread).length, nav = [['today', 'home', L('Tomorrow', 'Übersicht')], ['sick', 'sick', L('Educator absent', 'Personalausfall')], ['abs', 'off', L('Absences', 'Abwesenheiten')], ['pick', 'door', L('Pick-up', 'Abholung')], ['cal', 'cal', L('Calendar', 'Kalender')], ['news', 'news', L('Announcements', 'Mitteilungen')], ['chat', 'chat', 'Chat', u], ['rules', 'rules', L('Emergency plan', 'Notfallplan')]];
+  const u = threads().filter(unread).length, nav = [['today', 'home', L('Overview', 'Übersicht')], ['sick', 'sick', L('Educator absent', 'Personalausfall')], ['abs', 'off', L('Absences', 'Abwesenheiten')], ['pick', 'door', L('Pick-up', 'Abholung')], ['cal', 'cal', L('Calendar', 'Kalender')], ['news', 'news', L('Announcements', 'Mitteilungen')], ['chat', 'chat', 'Chat', u], ['rules', 'rules', L('Emergency plan', 'Notfallplan')]];
   set('nav', nav.map(([v, ic, t, n]) => `<button id="b-nav${v}" data-a="view" data-v="${v}" ${s.view === v ? 'aria-current="page"' : ''}>${I(ic)}${t}${n ? `<span class="n">${n}</span>` : ''}</button>`).join(''));
   set('pane', pushCard(s.kpush, 'kgo', L('New from parents', 'Neu von den Eltern')) + PAGES[s.view]());
   drawPhone();
-  const step = s.tour + '|' + (s.tour === 5 ? s.pa.r : ''); pins(step !== pinned); pinned = step; clearTimeout(settle); settle = setTimeout(() => pins(false), 620);
+  const step = s.tour + '|' + (s.tour === 7 ? s.pa.r : ''); pins(step !== pinned); pinned = step; clearTimeout(settle); settle = setTimeout(() => pins(false), 620);
 }
 let settle = 0;
+addEventListener('hashchange', () => { if (['#de', '#en'].includes(location.hash)) { setLang(location.hash.slice(1)); draw(); } });
 addEventListener('resize', () => pins(false)); document.addEventListener('scroll', e => { if (e.target.classList?.contains('scr')) pins(false); }, true);
 
 document.addEventListener('click', e => {
