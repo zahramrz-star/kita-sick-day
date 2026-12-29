@@ -3,8 +3,7 @@
 <title>Kita sick-day demo</title>
 <meta name="description" content="Clickable demo of one app for the Kita day: sick days, absences, announcements and chat. All families are invented.">
 <style>
-:root{color-scheme:light dark;--wall:light-dark(#ffd23f,#4a3a08);--bg:light-dark(#fff,#151b2e);--ink:light-dark(#1b2747,#f3f1e8);--soft:light-dark(#55607c,#b4bbcf);--line:light-dark(#cfd4e0,#3b4562);--go:light-dark(#1f4fd1,#8fb0ff);--gotx:light-dark(#fff,#10182e);--red:light-dark(#c8321d,#ff9a88);--tint:light-dark(#eef2ff,#212b49)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--wall:#ffd23f;--bg:#fff;--ink:#1b2747;--soft:#55607c;--line:#cfd4e0;--go:#1f4fd1;--gotx:#fff;--red:#c8321d;--tint:#eef2ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
@@ -20,7 +19,7 @@ button{font-weight:700}button.go{background:var(--go);border-color:var(--go);col
 .wall{background:var(--wall);padding-block:20px 0}
 .wall .top{justify-content:space-between}.wall h1{font-size:clamp(28px,4vw,42px)}
 .wall button{background:transparent}
-.rail{border-top:12px solid light-dark(#a8682a,#8a5a2b);margin-top:18px}
+.rail{border-top:12px solid #a8682a;margin-top:18px}
 .hooks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;padding-bottom:16px}
 .hook{text-align:center;font-size:13px;font-weight:700}.hook svg{display:block;width:100%;max-width:62px;margin:-3px auto 0}
 .hook .coat{transition:transform .35s,opacity .35s;transform-origin:50% 0}.hook.out .coat{opacity:0;transform:translateY(24px)}
@@ -44,7 +43,7 @@ button{font-weight:700}button.go{background:var(--go);border-color:var(--go);col
 .num{font:600 34px Fredoka,sans-serif;min-width:52px;text-align:center}
 fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
 label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--go)}
-.phone{border:9px solid light-dark(#1b2747,#05070d);border-radius:38px;padding:20px 18px 26px;min-height:500px;background:var(--bg)}
+.phone{border:9px solid #1b2747;border-radius:38px;padding:20px 18px 26px;min-height:500px;background:var(--bg)}
 .phone select{width:100%}.phone .msg{background:var(--tint);border-radius:16px;padding:16px;margin-top:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.tabs button{padding:8px 14px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .phone .tabs{gap:6px;margin:12px 0 0}.phone .tabs button{flex:1 1 40%;padding:6px;font-size:14px}
