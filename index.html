@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kita sick-day demo</title>
+<meta name="description" content="Clickable demo of one app for the Kita day: sick days, absences, announcements and chat. All families are invented.">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#ffd23f,#4a3a08);--bg:light-dark(#fff,#151b2e);--ink:light-dark(#1b2747,#f3f1e8);--soft:light-dark(#55607c,#b4bbcf);--line:light-dark(#cfd4e0,#3b4562);--go:light-dark(#1f4fd1,#8fb0ff);--gotx:light-dark(#fff,#10182e);--red:light-dark(#c8321d,#ff9a88);--tint:light-dark(#eef2ff,#212b49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2,h3,button,li{overflow-wrap:break-word;hyphens:auto}h2{font-size:25px}h3{font-size:18px}p{margin:8px 0}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);padding:8px 16px;cursor:pointer}
+button{font-weight:700}button.go{background:var(--go);border-color:var(--go);color:var(--gotx)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.soft{color:var(--soft);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wall{background:var(--wall);padding-block:20px 0}
+.wall .top{justify-content:space-between}.wall h1{font-size:clamp(28px,4vw,42px)}
+.wall button{background:transparent}
+.rail{border-top:12px solid light-dark(#a8682a,#8a5a2b);margin-top:18px}
+.hooks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;padding-bottom:16px}
+.hook{text-align:center;font-size:13px;font-weight:700}.hook svg{display:block;width:100%;max-width:62px;margin:-3px auto 0}
+.hook .coat{transition:transform .35s,opacity .35s;transform-origin:50% 0}.hook.out .coat{opacity:0;transform:translateY(24px)}
+.hook.out span{font-weight:400}
+@media(max-width:820px){.hooks{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:480px){.hooks{grid-template-columns:repeat(5,minmax(0,1fr))}.hook svg{max-width:46px}}
+</style>
+<header class="wall"><div class="in">
+<div class="row top"><h1 id="title"></h1><div class="row"><button id="lang" data-a="lang"></button><button id="reset" data-a="reset"></button></div></div>
+<p id="count" aria-live="polite" style="font-size:18px"></p>
+</div><div class="rail"></div><div class="in hooks" id="hooks"></div></header>
+<style>
+.main{display:grid;gap:36px;padding-block:26px 48px}
+@media(min-width:680px){.main{grid-template-columns:minmax(0,1fr) 300px}}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 350px;gap:64px}}
+.steps{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0 0 20px;font-size:14px;color:var(--soft)}
+.steps [aria-current]{color:var(--ink);font-weight:700;border-bottom:3px solid var(--red)}
+.list{list-style:none;padding:0;margin:14px 0}.list li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}
+.list small{display:block;color:var(--soft);font-size:14px}.list button{flex:none;padding:6px 12px}
+.cut{border-top:3px dashed var(--red)!important}.yes{color:var(--go);font-weight:700}.no{color:var(--red);font-weight:700}
+.num{font:600 34px Fredoka,sans-serif;min-width:52px;text-align:center}
+fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--go)}
+.phone{border:9px solid light-dark(#1b2747,#05070d);border-radius:38px;padding:20px 18px 26px;min-height:500px;background:var(--bg)}
+.phone select{width:100%}.phone .msg{background:var(--tint);border-radius:16px;padding:16px;margin-top:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.tabs button{padding:8px 14px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.phone .tabs{gap:6px;margin:12px 0 0}.phone .tabs button{flex:1 1 40%;padding:6px;font-size:14px}
+textarea{width:100%;min-height:88px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:10px;margin:6px 0 12px}.field{display:block;margin-top:12px;font-weight:700}
+.card{border-top:1px solid var(--line);padding:14px 0}.reply{background:var(--tint);border-radius:12px;padding:10px 14px;margin:8px 0}
+.tour{background:var(--tint);border-radius:16px;padding:18px 20px;margin-top:24px}.tour p{max-width:68ch}.tour .row{margin-top:12px}
+.can{display:grid;gap:0;margin:18px 0;padding:0;list-style:none}.can li{border-top:1px solid var(--line);padding:14px 0}.can p{margin:4px 0 0;max-width:62ch}
+.chat{display:flex;flex-direction:column;gap:8px;margin:14px 0}.bub{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--tint);align-self:flex-start;overflow-wrap:anywhere}.bub.me{background:var(--go);color:var(--gotx);align-self:flex-end}.bub small{display:block;font-size:13px;font-weight:700}
+details{margin:12px 0}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.days{display:flex;flex-wrap:wrap;gap:4px 14px}.side h2{margin-bottom:10px}
+</style>
+<div class="in" id="tour" aria-live="polite"></div><main class="in main"><section aria-labelledby="kh"><nav class="tabs" id="nav" aria-label="Kita"></nav><ol class="steps" id="steps"></ol><div id="kita"></div></section>
+<section class="side" aria-labelledby="ph"><h2 id="ph"></h2><div class="phone" id="phone"></div><p class="soft" id="note"></p></section></main>
+<script src="ranking.js"></script>
+<script>
+{
+// name, all parents work, months since settling in, home last time, must attend, volunteer days, preset care answer
+const RAW=[['Mila',1,24,1,0,[1,3],1],['Noah',1,6,0,0,[],null],['Emil',0,20,0,0,[4],1],['Lina',1,18,0,0,[],1],['Ben',0,30,0,0,[1],0],
+['Ada',1,9,0,0,[],1],['Yusuf',0,4,0,0,[2],1],['Frida',1,14,0,0,[],1],['Oskar',0,26,1,0,[],1],['Leyla',1,3,0,0,[],1],
+['Theo',0,11,0,1,[],1],['Ida',1,28,0,0,[5],1],['Karl',0,8,0,0,[],0],['Nora',1,16,0,0,[],1],['Matti',0,33,0,0,[3],null]];
+const COL=['#e5432d','#1f4fd1','#1c8c7a','#8a3fa0','#e87817','#d63f7e','#2a6f97'];
+const EDU=['Frau Lindner','Herr Aksoy','Frau Peters'];
+const fresh=()=>({step:0,sick:null,places:10,when:'eve',fam:1,mode:null,moved:{},given:{},
+ kids:RAW.map(r=>({name:r[0],work:!!r[1],months:r[2],last:!!r[3],must:!!r[4],days:[...r[5]],vol:null,need:null,abs:r[0]==='Karl'?'holiday':null})),
+ v:3,view:'start',pv:'day',tour:null,note:'',kdraft:'',open:5,topic:'pickup',to:'kita',draft:'',news:[{id:'evening',ans:{2:1,3:1,5:0,6:1,8:1,9:1,11:0},rem:false}],
+ msgs:[{fam:5,topic:'food',to:'kita',by:'p',en:'Ada cannot eat nuts. Is that noted for the kitchen?',de:'Ada darf keine Nüsse essen. Ist das für die Küche notiert?'},
+  {fam:3,topic:'pickup',to:'kita',by:'p',en:'Lina\'s grandmother will pick her up at 15:00 today.',de:'Linas Oma holt sie heute um 15:00 Uhr ab.'},
+  {fam:3,topic:'pickup',to:'kita',by:'k',en:'Thank you, noted.',de:'Danke, ist notiert.'}]});
+let lang=location.hash==='#de'?'de':'en',s=fresh();
+const L=(e,d)=>lang==='de'?d:e,$=i=>document.getElementById(i),B=(a,t,c='',v='')=>`<button id="b-${a}${v}" data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
+const DAYS=()=>L(['Mon','Tue','Wed','Thu','Fri'],['Mo','Di','Mi','Do','Fr']);
+
+// The agreed order: must attend, work situation, home last time, most recently settled in.
+const rank=KitaRanking.rank;
+const here=()=>s.kids.filter(k=>!k.abs),asking=()=>s.when==='am'?here():here().filter(k=>k.need!==false);
+function placed(){
+  if(s.mode==='all')return new Set(here().map(k=>k.name));
+  const order=rank(asking().filter(k=>!s.given[k.name])),pin=order.filter(k=>s.moved[k.name]===true),
+    rest=order.filter(k=>s.moved[k.name]===undefined);
+  return new Set([...pin,...rest].slice(0,s.places).map(k=>k.name));
+}
+const why=k=>[k.must&&L('Must attend (set by management)','Muss kommen (von der Leitung festgelegt)'),k.work?L('All parents work','Alle Eltern arbeiten'):L('One parent at home','Ein Elternteil zu Hause'),k.last&&L('stayed home last time','blieb letztes Mal zu Hause'),L(`${k.months} months since settling in`,`${k.months} Monate seit der Eingewöhnung`)].filter(Boolean).join(', ');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const REASON=()=>({sick:L('Sick','Krank'),holiday:L('Holiday','Urlaub'),other:L('Other reason','Anderer Grund')});
+const TOPIC=()=>({pickup:L('Pick-up','Abholung'),food:L('Food and allergies','Essen und Allergien'),date:L('Appointment','Termin'),cost:L('Costs','Kosten'),feedback:L('Feedback','Rückmeldung'),other:L('Other','Sonstiges')});
+const CAN=()=>[['day',L('Sick day','Ausfalltag'),L('An educator is sick? The app asks parents who offered to help, then finds families who can stay home, then suggests a fair list. You confirm it.','Eine Fachkraft ist krank? Die App fragt Eltern, die Hilfe angeboten haben, findet Familien, die zu Hause bleiben können, und schlägt eine faire Liste vor. Sie bestätigen.')],
+ ['abs',L('Absences','Abwesenheiten'),L('Parents report an absent child in one tap. No phone call.','Eltern melden ihr Kind mit einem Tippen ab. Ohne Anruf.')],
+ ['news',L('Announcements','Mitteilungen'),L("Parties, parents' evenings, tissues: parents answer in one tap, and you see who is missing.",'Feste, Elternabende, Taschentücher: Eltern antworten mit einem Tippen, und Sie sehen, wer noch fehlt.')],
+ ['msg','Chat',L('Parents write by topic, to you or to the parent representative. You answer when it suits you.','Eltern schreiben nach Thema, an Sie oder an die Elternvertretung. Sie antworten, wann es passt.')]];
+const threads=()=>[...new Set(s.msgs.filter(m=>m.to==='kita').map(m=>m.fam))];
+const waits=f=>s.msgs.filter(m=>m.to==='kita'&&m.fam===f).at(-1)?.by==='p';
+const chat=(m,me)=>`<div class="chat">${m.map(x=>`<div class="bub ${x.by===me?'me':''}">${x.by==='p'?`<small>${TOPIC()[x.topic]}</small>`:''}${esc(L(x.en,x.de))}</div>`).join('')}</div>`;
+// What a parent reads when asking how the decision was made. Never mentions other families.
+const reason=k=>`<details ${s.tour===null?'':'open'}><summary>${L('Why was it decided this way?','Warum wurde so entschieden?')}</summary><p>${L(`One educator is sick. With two educators we can look after ${s.places} children safely.`,`Eine Fachkraft ist krank. Zu zweit können wir ${s.places} Kinder sicher betreuen.`)}</p><p>${s.when==='eve'?L('First we asked parents who offered to help. Then we asked which families could stay home. Too many children still needed a place.','Zuerst haben wir Eltern gefragt, die Hilfe angeboten hatten. Dann haben wir gefragt, wer zu Hause bleiben kann. Es brauchten trotzdem zu viele Kinder einen Platz.'):L('We only found out this morning, so we first looked for a helper and then offered the places directly.','Wir haben es erst heute Morgen erfahren. Deshalb haben wir zuerst Hilfe gesucht und dann die Plätze direkt angeboten.')}</p><p>${L('The same rules apply to every family: children with a special need first, then families where all parents work or study, then children who stayed home last time, then children who are new here.','Für alle Familien gelten dieselben Regeln: zuerst Kinder mit besonderem Bedarf, dann Familien, in denen alle Eltern arbeiten oder studieren, dann Kinder, die letztes Mal zu Hause waren, dann neue Kinder.')}</p><p>${L('Our management checked the list personally.','Die Leitung hat die Liste persönlich geprüft.')}</p></details>`;
+const REX={ok:['Thank you, noted.','Danke, ist notiert.'],call:['We will call you today.','Wir rufen Sie heute an.'],talk:['Let us talk at pick-up.','Sprechen wir beim Abholen.']};
+const RE=()=>Object.fromEntries(Object.entries(REX).map(([i,x])=>[i,L(...x)])),say=m=>s.msgs.push({topic:'other',to:'kita',...m});
+const NEWS=()=>({evening:[L("Parents' evening, Tuesday 18:00",'Elternabend, Dienstag 18:00 Uhr'),L('Will you be there?','Sind Sie dabei?'),L('I am coming','Ich komme'),L('I cannot','Ich kann nicht')],
+ party:[L('Summer party, Friday 15:00','Sommerfest, Freitag 15:00 Uhr'),L('Can you bring some food?','Können Sie etwas zu essen mitbringen?'),L('I will bring something','Ich bringe etwas mit'),L('Not this time','Diesmal nicht')],
+ tissues:[L('We need tissues','Wir brauchen Taschentücher'),L('Can you bring a pack this week?','Können Sie diese Woche eine Packung mitbringen?'),L('I will bring a pack','Ich bringe eine mit'),L('Not this time','Diesmal nicht')]});
+const asked=()=>s.kids.filter(k=>k.days.includes(1));
+
+function kita(){
+  const h=t=>`<h2 id="kh">${t}</h2>`;
+  if(s.view==='start')return h(L('One app for the whole Kita day','Eine App für den ganzen Kita-Tag'))+`<ul class="can">${CAN().map(([v,x,d])=>`<li><h3>${x}</h3><p>${d}</p></li>`).join('')}</ul><div class="row">${B('tourgo',L('Show me in 2 minutes','In 2 Minuten zeigen'),'go')}${B('view',L('Try it myself','Selbst ausprobieren'),'','day')}</div>`;
+  if(s.view==='abs'){const a=s.kids.filter(k=>k.abs);return h(L('Children away tomorrow','Kinder, die morgen fehlen'))+`<ul class="list">${a.map(k=>`<li><b>${k.name}</b><span>${REASON()[k.abs]}</span></li>`).join('')||`<li>${L('No absences reported.','Keine Abwesenheiten gemeldet.')}</li>`}</ul><p>${L('Parents report this themselves, so nobody has to phone. These children leave the sick-day list automatically.','Eltern melden das selbst, niemand muss telefonieren. Diese Kinder fallen automatisch aus der Liste für den Ausfalltag.')}</p>`}
+  if(s.view==='news')return h(L('Announcements','Mitteilungen'))+`<p>${L('Choose a template to send to all 15 families.','Vorlage wählen und an alle 15 Familien senden.')}</p><div class="row">${Object.entries(NEWS()).filter(([i])=>!s.news.some(n=>n.id===i)).map(([i,n])=>B('post',n[0],'',i)).join('')||L('All templates are sent.','Alle Vorlagen sind verschickt.')}</div><div style="margin-top:20px">${s.news.map(n=>{const v=Object.values(n.ans),y=v.filter(x=>x).length,q=NEWS()[n.id];return `<div class="card"><h3>${q[0]}</h3><p>${L(`${v.length} of 15 families answered: ${y} yes, ${v.length-y} no`,`${v.length} von 15 Familien haben geantwortet: ${y} ja, ${v.length-y} nein`)}</p>${v.length===15?'':n.rem?`<p class="soft">${L('Reminder sent to families who have not answered.','Erinnerung an Familien ohne Antwort verschickt.')}</p>`:B('remind',L(`Remind the other ${15-v.length}`,`Die anderen ${15-v.length} erinnern`),'',n.id)}</div>`}).join('')}</div>`;
+  if(s.view==='msg'){const th=threads(),m=s.msgs.filter(x=>x.to==='kita'&&x.fam===s.open);
+   return h(L('Chat with parents','Chat mit Eltern'))+`<div class="row" style="margin-top:14px">${th.map(f=>`<button id="b-open${f}" data-a="open" data-v="${f}" aria-pressed="${f===s.open}" class="${f===s.open?'go':''}">${s.kids[f].name}${waits(f)?` (${L('new','neu')})`:''}</button>`).join('')}</div>${m.length?chat(m,'k')+`<div class="row">${['ok','call','talk'].map(x=>B('quick',RE()[x],'',x)).join('')}</div><label class="field" for="ktext">${L('Or write your own answer','Oder selbst antworten')}</label><textarea id="ktext">${esc(s.kdraft)}</textarea>${B('ksend',L('Send','Senden'),'go')}`:''}<p class="soft">${L('Messages to the parent representative do not appear here.','Nachrichten an die Elternvertretung erscheinen hier nicht.')}</p>`}
+  if(s.step===0)return h(L('Who is absent tomorrow, Monday?','Wer fehlt morgen, Montag?'))+`<ul class="list">${EDU.map((e,i)=>`<li><span>${e}</span>${B('sick',L('Report sick','Krank melden'),'',i)}</li>`).join('')}</ul><p class="soft">${L('Normal day: 15 children, 3 educators.','Normaler Tag: 15 Kinder, 3 Fachkräfte.')}</p>`;
+  if(s.step===1)return h(L(`${EDU[s.sick]} is sick`,`${EDU[s.sick]} ist krank`))+`<p>${L('How many children can you care for safely with 2 educators?','Wie viele Kinder können Sie mit 2 Fachkräften sicher betreuen?')}</p><div class="row">${B('less','−')}<span class="num">${s.places}</span>${B('more','+')}</div>
+  <fieldset><legend>${L('When did you find out?','Wann haben Sie es erfahren?')}</legend><label class="opt"><input type="radio" name="when" id="w-eve" value="eve" ${s.when==='eve'?'checked':''}><span>${L('The day before: ask every family first','Am Vortag: zuerst alle Familien fragen')}</span></label><label class="opt"><input type="radio" name="when" id="w-am" value="am" ${s.when==='am'?'checked':''}><span>${L('This morning: offer places straight away','Am selben Morgen: Plätze sofort anbieten')}</span></label></fieldset>
+  ${B('askvol',L('Ask Monday volunteers','Freiwillige für Montag fragen'),'go')}`;
+  if(s.step===2){const a=asked(),y=a.find(k=>k.vol===true);
+   return h(L('Only parents who offered Monday are asked','Nur Eltern, die Montag angeboten haben, werden gefragt'))+`<ul class="list">${a.map(k=>`<li><span>${L(`${k.name}'s parents`,`Eltern von ${k.name}`)}</span><span class="${k.vol===true?'yes':k.vol===false?'no':'soft'}">${k.vol===true?L('Can come','Kann kommen'):k.vol===false?L('Cannot come','Kann nicht kommen'):L('Waiting','Wartet')}</span></li>`).join('')||`<li>${L('Nobody offered Monday.','Niemand hat Montag angeboten.')}</li>`}</ul>`+
+   (y?`<p>${L('You decide whether this is enough.','Sie entscheiden, ob das ausreicht.')}</p><div class="row">${B('allcome',L('Confirm, all children come','Bestätigen, alle Kinder kommen'),'go')}${B('next',L('Still not enough','Reicht trotzdem nicht'))}</div>`:`<div class="row">${B('next',L('No volunteer, continue','Niemand kann, weiter'),'go')}</div><p class="soft">${L('Answer as a parent on the phone.','Antworten Sie als Elternteil auf dem Handy.')}</p>`)}
+  if(s.step===3){const n=v=>here().filter(k=>k.need===v).length,ask=asking().length;
+   return h(L('Who needs a place tomorrow?','Wer braucht morgen einen Platz?'))+`<ul class="list"><li>${L('Needs a place','Braucht einen Platz')}<b>${n(true)}</b></li><li>${L('Stays home by choice','Bleibt freiwillig zu Hause')}<b>${n(false)}</b></li><li><span>${L('No answer yet','Noch keine Antwort')}<small>${L('Counts as needing a place','Zählt als „braucht einen Platz“')}</small></span><b>${n(null)}</b></li><li>${L('Already reported absent','Bereits abgemeldet')}<b>${15-here().length}</b></li></ul><p>${ask<=s.places?L(`${ask} children for ${s.places} places. No ranking needed.`,`${ask} Kinder für ${s.places} Plätze. Keine Reihenfolge nötig.`):L(`${ask} children for ${s.places} places. The agreed order now applies.`,`${ask} Kinder für ${s.places} Plätze. Jetzt gilt die vereinbarte Reihenfolge.`)}</p>${B('close',L('Close answers, see the list','Antworten schließen, Liste ansehen'),'go')}`}
+  if(s.mode==='all')return h(L('All children can come','Alle Kinder können kommen'))+`<p>${L('The volunteer has a confirmation. No family had to stay home.','Die freiwillige Person hat eine Bestätigung. Keine Familie musste zu Hause bleiben.')}</p>${B('reset2',L('Try another day','Noch einen Tag ausprobieren'),'go')}`;
+  const p=placed(),o=rank(asking()),li=k=>{const c=p.has(k.name);return `<li><span><b>${k.name}</b><small>${why(k)}${s.given[k.name]?L(' (gave the place back)',' (Platz zurückgegeben)'):''}</small></span>${s.step===4?B('move',c?L('Take off','Entfernen'):L('Add','Hinzufügen'),'',k.name):`<span class="${c?'yes':'no'}">${c?L('Place','Platz'):L('Home','Zu Hause')}</span>`}</li>`},
+   out=o.filter(k=>!p.has(k.name));
+  return h(s.step===4?L('Check the suggested list','Vorgeschlagene Liste prüfen'):L('Every family has its answer','Jede Familie hat ihre Antwort'))+
+   `<p>${s.step===4?L('You can change it before anything is sent.','Sie können sie ändern, bevor etwas verschickt wird.'):L('If a family gives its place back, the next child moves up.','Gibt eine Familie ihren Platz zurück, rückt das nächste Kind nach.')}</p>
+   ${s.step===4?B('send',L('Confirm and tell families','Bestätigen und Familien informieren'),'go'):B('reset2',L('Try another day','Noch einen Tag ausprobieren'),'go')}
+   ${s.step===4?`<label class="field" for="note">${L('A personal sentence for families without a place (optional)','Ein persönlicher Satz für Familien ohne Platz (freiwillig)')}</label><textarea id="note">${esc(s.note)}</textarea>`:''}
+   <h3 style="margin-top:22px">${L(`Coming: ${p.size} of ${s.places} places`,`Kommen: ${p.size} von ${s.places} Plätzen`)}</h3><ul class="list">${o.filter(k=>p.has(k.name)).map(li).join('')}</ul>${out.length?`<h3>${L('No place','Kein Platz')}</h3><ul class="list">${out.map(li).join('').replace('<li>','<li class="cut">')}</ul>`:''}`;
+}
+
+function phone(){
+  const k=s.kids[s.fam],n=k.name;
+  const open=s.news.filter(x=>x.ans[s.fam]===undefined).length,tab=(v,t)=>`<button id="p-${v}" data-a="pv" data-v="${v}" aria-pressed="${s.pv===v}">${t}</button>`;
+  const sel=`<label for="fam" class="soft">${L('Parents of','Eltern von')}</label><select id="fam">${s.kids.map((c,i)=>`<option value="${i}" ${i===s.fam?'selected':''}>${c.name}</option>`).join('')}</select><nav class="tabs" aria-label="${L('Parents','Eltern')}">${tab('day',L('Today','Aktuell'))}${tab('abs',L('Absence','Abmelden'))}${tab('news',L('News','Mitteilungen')+(open?` (${open})`:''))}${tab('msg','Chat')}</nav>`;
+  const m=(t,b='')=>sel+`<div class="msg" aria-live="polite"><h3>${t}</h3>${b}</div>`;
+  if(s.pv==='abs')return k.abs?m(L(`${n} is reported absent`,`${n} ist abgemeldet`),`<p>${REASON()[k.abs]}. ${L('The Kita knows. You do not need to call.','Die Kita weiß Bescheid. Sie müssen nicht anrufen.')}</p>${B('back',L(`${n} is coming after all`,`${n} kommt doch`))}`):m(L(`Is ${n} away tomorrow?`,`Fehlt ${n} morgen?`),`<div class="row" style="margin-top:12px">${Object.entries(REASON()).map(([i,x])=>B('away',x,'',i)).join('')}</div><p class="soft">${L('No medical details needed.','Keine medizinischen Angaben nötig.')}</p>`);
+  if(s.pv==='news')return sel+s.news.map(x=>{const q=NEWS()[x.id],a=x.ans[s.fam];return `<div class="msg"><h3>${q[0]}</h3><p>${q[1]}</p>${a===undefined?`<div class="row">${B('ans',q[2],'go',x.id+'-1')}${B('ans',q[3],'',x.id+'-0')}</div>`:`<p><b>${q[a?2:3]}</b></p>`}</div>`}).join('');
+  if(s.pv==='msg'){const mine=s.msgs.filter(x=>x.fam===s.fam);const op=(o,v)=>Object.entries(o).map(([i,x])=>`<option value="${i}" ${i===v?'selected':''}>${x}</option>`).join('');
+   return sel+chat(mine.filter(x=>x.to===s.to),'p')+(s.to==='rep'?`<p class="soft">${L('Only the parent representative reads this chat.','Diesen Chat liest nur die Elternvertretung.')}</p>`:'')+
+   `<label class="field" for="to">${L('To','An')}</label><select id="to">${op({kita:L('Kita','Kita'),rep:L('Parent representative','Elternvertretung')},s.to)}</select><label class="field" for="topic">${L('Topic','Thema')}</label><select id="topic">${op(TOPIC(),s.topic)}</select><label class="field" for="text">${L('Message','Nachricht')}</label><textarea id="text">${esc(s.draft)}</textarea>${B('sendmsg',L('Send','Senden'),'go')}`}
+  if(k.abs&&s.step>=2&&!(s.step===2&&k.days.includes(1)))return m(L(`${n} is reported absent`,`${n} ist abgemeldet`),`<p>${L('We will not ask you about a place tomorrow.','Wir fragen Sie nicht nach einem Platz für morgen.')}</p>`);
+  if(s.step<2)return sel+`<h3 style="margin-top:20px">${L('Your family profile','Ihr Familienprofil')}</h3>
+   <fieldset><legend>${L('If an educator is sick, which days could you usually help?','Wenn eine Fachkraft krank ist: An welchen Tagen könnten Sie meist helfen?')}</legend><div class="days">${DAYS().map((d,i)=>`<label class="opt"><input type="checkbox" id="d-${i+1}" data-day="${i+1}" ${k.days.includes(i+1)?'checked':''}>${d}</label>`).join('')}</div><p class="soft">${L('Optional. We ask you each time, and you can say no.','Freiwillig. Wir fragen jedes Mal, Sie können ablehnen.')}</p></fieldset>
+   <fieldset><legend>${L('Work, studies or training','Arbeit, Studium oder Ausbildung')}</legend><label class="opt"><input type="checkbox" id="work" ${k.work?'checked':''}>${L('Every parent in our home','Alle Elternteile in unserem Haushalt')}</label></fieldset>`;
+  if(s.step===2)return !k.days.includes(1)?m(L('No request for you','Keine Anfrage an Sie'),`<p>${L('Only parents who offered Mondays are asked now.','Jetzt werden nur Eltern gefragt, die Montag angeboten haben.')}</p>`):k.vol===null?m(L('Can you help on Monday?','Können Sie am Montag helfen?'),`<p>${L('An educator is sick. You said Mondays often suit you.','Eine Fachkraft ist krank. Sie hatten Montag angegeben.')}</p><div class="row">${B('volyes',L('Yes, I can','Ja, gern'),'go')}${B('volno',L('Not this time','Diesmal nicht'))}</div>`):m(k.vol?L('Thank you','Vielen Dank'):L('No problem','Kein Problem'),`<p>${k.vol?L('The Kita will confirm shortly. Please wait for it.','Die Kita bestätigt gleich. Bitte warten Sie darauf.'):L('Thanks for telling us quickly.','Danke für die schnelle Antwort.')}</p>`);
+  if(s.step===3)return m(L(`Does ${n} need a place tomorrow?`,`Braucht ${n} morgen einen Platz?`),`<p>${L(`An educator is sick, so we have ${s.places} places for 15 children. Can ${n} stay home?`,`Eine Fachkraft ist krank, daher haben wir ${s.places} Plätze für 15 Kinder. Kann ${n} zu Hause bleiben?`)}</p><div class="row">${B('needyes',L('Needs a place','Braucht einen Platz'),k.need===true?'go':'')}${B('needno',L('Can stay home','Kann zu Hause bleiben'),k.need===false?'go':'')}</div>${k.need===null?'':`<p>${L('Saved. You can change it until answers close.','Gespeichert. Änderbar, bis die Abfrage endet.')}</p>`}`);
+  if(s.mode==='all')return m(k.vol?L('Confirmed, see you Monday','Bestätigt, bis Montag'):L('Kita is open as usual','Die Kita ist normal geöffnet'),`<p>${L(`${n} can come tomorrow.`,`${n} kann morgen kommen.`)}</p>`);
+  if(s.step===4)return m(L('The Kita is planning','Die Kita plant'),`<p>${L('You will get your answer soon.','Sie bekommen bald Ihre Antwort.')}</p>`);
+  if(s.given[n])return m(L('Place given back','Platz zurückgegeben'),`<p>${L('Thank you. Another child can now come.','Danke. Jetzt kann ein anderes Kind kommen.')}</p>`);
+  if(k.need===false&&s.when==='eve')return m(L(`${n} stays home tomorrow`,`${n} bleibt morgen zu Hause`),`<p>${L('Thank you for giving another child the place.','Danke, dass ein anderes Kind den Platz bekommt.')}</p>`);
+  return placed().has(n)?m(L(`${n} has a place tomorrow`,`${n} hat morgen einen Platz`),`<p>${L('If you do not need it, please give it back.','Wenn Sie ihn nicht brauchen, geben Sie ihn bitte zurück.')}</p>${B('give',L('Give the place back','Platz zurückgeben'))}${reason(k)}`):m(L(`We have no place for ${n} tomorrow`,`Morgen haben wir keinen Platz für ${n}`),`<p>${L('We are sorry. We know this makes your day harder.','Es tut uns leid. Wir wissen, dass das Ihren Tag schwerer macht.')}</p>${s.note.trim()?`<p>„${esc(s.note.trim())}“</p>`:''}<p>${L(`${n} moves up next time. If a place becomes free today, we will write to you at once.`,`${n} rückt beim nächsten Mal nach vorn. Wird heute noch ein Platz frei, schreiben wir Ihnen sofort.`)}</p>${reason(k)}${B('asknow',L('I urgently need a place','Ich brauche dringend einen Platz'))}`);
+}
+
+function draw(){
+  const f=document.activeElement?.id;document.documentElement.lang=lang;
+  $('title').textContent=L('Tomorrow at the Kita','Morgen in der Kita');$('lang').textContent=L('Deutsch','English');$('reset').textContent=L('Start again','Neu starten');
+  $('ph').textContent=L('What parents see','Was Eltern sehen');$('note').textContent=L('Demo. All families, names and answers are invented.','Demo. Alle Familien, Namen und Antworten sind erfunden.');
+  const p=s.step>=4?placed():new Set((s.step===3?asking():here()).map(k=>k.name));
+  $('count').textContent=s.step<1?L(`${p.size} children expected, 3 educators`,`${p.size} Kinder erwartet, 3 Fachkräfte`):s.step<3?L(`${p.size} children expected, places for ${s.places}`,`${p.size} Kinder erwartet, Plätze für ${s.places}`):s.step===3?L(`${p.size} children may need a place, ${s.places} available`,`${p.size} Kinder brauchen evtl. einen Platz, ${s.places} verfügbar`):L(`${p.size} children coming, ${15-p.size} at home`,`${p.size} Kinder kommen, ${15-p.size} zu Hause`);
+  $('hooks').innerHTML=s.kids.map((k,i)=>`<div class="hook ${p.has(k.name)?'':'out'}"><svg viewBox="0 0 60 74" aria-hidden="true"><path d="M30 0v10q0 6 6 6" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><g class="coat"><path d="M22 15Q30 21 38 15L52 24L58 50L48 53L45 42V70H15V42L12 53L2 50L8 24Z" fill="${COL[i%7]}"/><path d="M30 19V70H45V42L48 53L58 50L52 24L38 15Q34 18 30 19Z" fill="#000" opacity=".13"/><path d="M30 20V69" stroke="#fff" stroke-width="1.5"/><circle cx="34" cy="32" r="2" fill="#fff"/><circle cx="34" cy="44" r="2" fill="#fff"/><circle cx="34" cy="56" r="2" fill="#fff"/></g></svg><span>${k.name}</span></div>`).join('');
+  const st=L(['Sick report','Places','Volunteers','Who needs care','List','Sent'],['Krankmeldung','Plätze','Freiwillige','Bedarf','Liste','Verschickt']);
+  $('steps').innerHTML=st.map((t,i)=>i===3&&s.when==='am'?'':`<li ${i===s.step?'aria-current="step"':''}>${t}</li>`).join('');
+  $('steps').hidden=s.view!=='day';$('steps').style.display=s.view==='day'?'':'none';
+  const wait=threads().filter(waits).length;
+  $('nav').innerHTML=[['start',L('Overview','Überblick')],['day',L('Sick day','Ausfalltag')],['abs',L('Absences','Abwesend')+` (${15-here().length})`],['news',L('Announcements','Mitteilungen')],['msg','Chat'+(wait?` (${wait})`:'')]].map(([v,x])=>`<button id="n-${v}" data-a="view" data-v="${v}" aria-pressed="${s.view===v}">${x}</button>`).join('');
+  const T=TOUR();$('tour').innerHTML=s.tour===null?'':`<div class="tour"><h2>${T[s.tour][0]}</h2><p>${T[s.tour][1]}</p><div class="row">${s.tour?B('tback',L('Back','Zurück')):''}${B('tnext',s.tour<T.length-1?L('Next','Weiter'):L('Try it yourself','Selbst ausprobieren'),'go')}<span class="soft">${s.tour+1} / ${T.length}</span>${s.tour<T.length-1?B('tend',L('End tour','Tour beenden')):''}</div></div>`;
+  $('kita').innerHTML=kita();$('phone').innerHTML=phone();if(f&&$(f))$(f).focus({preventScroll:true});
+}
+const TOUR=()=>[
+ [L('It is Sunday evening and an educator is sick','Es ist Sonntagabend und eine Fachkraft ist krank'),L('You enter how many children you can look after safely. You decide this number, not the app.','Sie geben ein, wie viele Kinder Sie sicher betreuen können. Diese Zahl bestimmen Sie, nicht die App.')],
+ [L('First, the app looks for help','Zuerst sucht die App Hilfe'),L('Only parents who offered Mondays get a message, shown on the phone. Nobody else is disturbed.','Nur Eltern, die Montag angeboten haben, bekommen eine Nachricht, zu sehen auf dem Handy. Alle anderen werden nicht gestört.')],
+ [L('No helper? Every family gets one question','Keine Hilfe? Jede Familie bekommt eine Frage'),L('Families who can stay home say so in one tap. Often this already solves part of the problem.','Wer zu Hause bleiben kann, sagt es mit einem Tippen. Oft löst das schon einen Teil des Problems.')],
+ [L('Still too many children? You get a fair list','Immer noch zu viele Kinder? Sie bekommen eine faire Liste'),L('It follows the rules you agreed with parents. You can change it before anything is sent.','Sie folgt den Regeln, die Sie mit den Eltern vereinbart haben. Sie können sie ändern, bevor etwas verschickt wird.')],
+ [L('Parents understand why','Eltern verstehen, warum'),L("Yusuf has no place tomorrow. His parents get a kind message, the reason, and a way to say that it is urgent.",'Yusuf hat morgen keinen Platz. Seine Eltern bekommen eine freundliche Nachricht, die Begründung und einen Weg, einen dringenden Fall zu melden.')],
+ [L('Absences without phone calls','Abmelden ohne Anruf'),L('Parents report an absence on the phone. The child leaves your list for the sick day automatically.','Eltern melden ihr Kind auf dem Handy ab. Es fällt automatisch aus Ihrer Liste für den Ausfalltag.')],
+ [L('One announcement instead of many emails','Eine Mitteilung statt vieler E-Mails'),L('Parents answer in one tap. You only remind the families who have not answered.','Eltern antworten mit einem Tippen. Sie erinnern nur die Familien, die noch fehlen.')],
+ [L('One chat for everything else','Ein Chat für alles andere'),L('Each message has a topic. Answer with one tap or write yourself.','Jede Nachricht hat ein Thema. Antworten Sie mit einem Tippen oder schreiben Sie selbst.')]];
+function tourTo(i){s=fresh();s.tour=i;s.view=s.pv=i<5?'day':['abs','news','msg'][i-5];
+ if(i<5){act.sick(0);s.view='day'}if(i>=1&&i<5)act.askvol();if(i>=2&&i<5)act.next();if(i>=3&&i<5)act.close();if(i===4){s.fam=6;act.send()}if(i===7)s.fam=5}
+const act={
+ tourgo(){tourTo(0)},tnext(){s.tour<TOUR().length-1?tourTo(s.tour+1):(s=fresh(),s.view='day')},tback(){tourTo(s.tour-1)},tend(){s=fresh()},
+ open(v){s.open=+v;s.fam=+v;s.pv='msg';s.to='kita'},quick(x){say({fam:s.open,by:'k',en:REX[x][0],de:REX[x][1]})},
+ ksend(){const x=s.kdraft.trim();if(x){say({fam:s.open,by:'k',en:x,de:x});s.kdraft=''}},
+ asknow(){const n=s.kids[s.fam].name;say({fam:s.fam,by:'p',topic:'other',en:`Please call me. We urgently need a place for ${n} tomorrow.`,de:`Bitte rufen Sie mich an. Wir brauchen morgen dringend einen Platz für ${n}.`});s.open=s.fam;s.view=s.pv='msg';s.to='kita'},
+ view(v){s.view=v;s.tour=null;s.pv=v==='start'?'day':v;if(v==='msg'){s.fam=s.open;s.to='kita'}},pv(v){s.pv=v},away(v){s.kids[s.fam].abs=v},back(){s.kids[s.fam].abs=null},
+ post(v){s.news.unshift({id:v,ans:{},rem:false});s.pv='news'},remind(v){s.news.find(n=>n.id===v).rem=true},
+ ans(v){const [i,a]=v.split('-');s.news.find(n=>n.id===i).ans[s.fam]=+a},
+ sendmsg(){const x=s.draft.trim();if(!x)return;s.msgs.push({fam:s.fam,topic:s.topic,to:s.to,by:'p',en:x,de:x});if(s.to==='kita')s.open=s.fam;s.draft=''},
+ lang(){lang=lang==='de'?'en':'de';history.replaceState(null,'','#'+lang)},reset(){s=fresh()},reset2(){s=fresh();s.view='day'},
+ sick(v){s.sick=+v;s.step=1},less(){s.places=Math.max(1,s.places-1)},more(){s.places=Math.min(15,s.places+1)},
+ askvol(){s.step=2;s.pv='day';const i=s.kids.findIndex(k=>k.days.includes(1));if(i>=0)s.fam=i},
+ volyes(){s.kids[s.fam].vol=true},volno(){s.kids[s.fam].vol=false},
+ allcome(){s.mode='all';s.step=5},
+ next(){if(s.when==='am'){s.step=4;return}s.step=3;s.pv='day';s.fam=1;s.kids.forEach((k,i)=>k.need=RAW[i][6]===null?null:!!RAW[i][6])},
+ needyes(){s.kids[s.fam].need=true},needno(){s.kids[s.fam].need=false},close(){s.step=4},
+ move(n){s.moved[n]=!placed().has(n)},
+ send(){s.step=5},give(){s.given[s.kids[s.fam].name]=true}
+};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act[b.dataset.a](b.dataset.v);draw()});
+document.addEventListener('change',e=>{const t=e.target,k=s.kids[s.fam];
+ if(t.id==='fam')s.fam=+t.value;else if(t.id==='to'||t.id==='topic')s[t.id]=t.value;else if(t.name==='when')s.when=t.value;else if(t.id==='work')k.work=t.checked;
+ else if(t.dataset.day){const d=+t.dataset.day;k.days=t.checked?[...k.days,d]:k.days.filter(x=>x!==d)}else return;draw()});
+document.addEventListener('input',e=>{const f={text:'draft',ktext:'kdraft',note:'note'}[e.target.id];if(f){s[f]=e.target.value}});
+draw();
+}
+</script></body></html>
