@@ -20,10 +20,12 @@ One two-way channel between a Kita and its parents that costs the Kita as little
 2. **Child absence:** parents report it in one tap
 3. **Announcements:** one-tap reply, reminder only to families who have not answered
 4. **Two-way chat by topic**, with the Kita or the parent representative
+5. **Calendar** with closing days, shared by Kita and parents
+6. **Pick-up:** who collects the child today, and one click when the child leaves
 
 Families without a place get a kind message, the reason for the decision and a way to say that it is urgent.
 
-Not in the first version: chatbot, payments, staff shift planning, photos.
+Not in the first version: chatbot, payments, staff shift planning. On the roadmap: translation, allergies, digital signatures, meal plan, photos.
 
 ## Existing products (checked 29 December 2026)
 

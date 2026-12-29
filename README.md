@@ -12,7 +12,7 @@ A service for daycare centres (Kitas) in Berlin. When an educator is absent, it 
 - **On your computer:** download the repository and open `index.html`
 - **Run the tests:** `npm test` (needs Node.js 18 or newer)
 
-The demo opens in German; add `#en` to the link for English. Start with the two-minute tour, then play the Kita on the left and a parent on the phone. Notifications appear on both sides, with a sound you can turn off.
+The demo opens in German; add `#en` to the link for English. Start with the three-minute tour, then play the Kita on the left and a parent on the phone. Notifications appear on both sides, with a sound you can turn off.
 
 ## The problem
 
@@ -55,6 +55,8 @@ These rules still need to be agreed with an operator and parent representatives.
 - Two-way chat by topic, including "Other"
 - Access for elected parent representatives
 - Announcements with one-tap replies and reminders
+- Shared calendar with closing days; announcements with a date appear there automatically, including who is coming
+- Pick-up: parents choose who collects the child and keep the list of allowed people, the Kita confirms with one click
 
 ## Key product decisions
 
@@ -75,6 +77,11 @@ See [DECISIONS.md](DECISIONS.md) for the full list.
 - [ ] Working version for one group
 - [ ] Data protection and legal check
 - [ ] Pilot with one group
+- [ ] Automatic translation of messages
+- [ ] Allergies and dietary needs (health data, so only after the data protection check)
+- [ ] Digital signatures, for example for trips
+- [ ] Meal plan
+- [ ] Photos for parents, with consent per child
 
 ## How success will be measured
 
