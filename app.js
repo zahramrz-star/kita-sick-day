@@ -389,28 +389,33 @@ const TOUR = () => [
   [L('Who picks up the child?', 'Wer holt das Kind ab?'), L('Parents choose it on the phone. You see it here and confirm the pick-up with one click.', 'Eltern wählen es auf dem Handy aus. Sie sehen es hier und bestätigen die Abholung mit einem Klick.'),
     [['#b-pwho1', L('Today, grandmother comes', 'Heute kommt die Oma')], ['#pane [data-a=out]', L('One click when the child leaves', 'Ein Klick, wenn das Kind geht')]]],
   [L('One chat for everything else', 'Ein Chat für alles andere'), L('Every message has a topic, so you see at once what it is about.', 'Jede Nachricht hat ein Thema. So sehen Sie sofort, worum es geht.'),
-    [['#pane .bub', L('Messages from parents arrive here', 'Hier kommen Nachrichten von Eltern an')], ['#b-quickok', L('Answer with one click', 'Mit einem Klick antworten')]]]];
+    [['#pane .bub', L('Messages from parents arrive here', 'Hier kommen Nachrichten von Eltern an')], ['#b-quickok', L('Answer with one click', 'Mit einem Klick antworten'), 'down']]]];
 
 let pinned = null;
-function pins(scroll) {
-  const layer = $('pins'); layer.innerHTML = '';
-  if (s.tour === null) return;
+// Draws the pointers of a tour step. "fresh" = a new step: scroll there and let the pointers appear one after another.
+// Otherwise the existing pointers only move with the page, so a text never appears twice.
+function pins(fresh) {
+  const layer = $('pins');
+  if (s.tour === null) { layer.innerHTML = ''; return; }
   const found = TOUR()[s.tour][2].map(([q, text, side]) => [document.querySelector(q), text, side]).filter(x => x[0]);
-  if (scroll && found[0]) {
+  if (fresh && found[0]) {
     const box = found[0][0].closest('.scr'); if (box) box.scrollTop += found[0][0].getBoundingClientRect().top - box.getBoundingClientRect().top - 150;
     // Scroll as little as possible: stay at the very top whenever everything that matters is visible there.
     const free = innerHeight - $('tour').offsetHeight - 14, spots = found.map(([el, , side]) => { const b = el.getBoundingClientRect(), y = b.top + scrollY; return [y, y + Math.min(b.height, 110) + (side === 'down' ? 60 : innerWidth < 700 ? 40 : 0)]; });
     const low = Math.min(...spots.map(x => x[0])) - 66, high = Math.max(...spots.map(x => x[1])), all = high - low <= free;
-    scrollTo({ top: Math.max(0, Math.min(all ? low : spots[0][0] - 66, (all ? high : spots[0][1]) - free)), behavior: 'instant' });
+    scrollTo({ top: Math.max(0, Math.min(all ? low : spots[0][0] - 66, (all ? high : spots[0][1]) - free)), behavior: 'smooth' });
+  }
+  const show = found.filter(([el]) => { const a = el.getBoundingClientRect(), box = el.closest('.scr')?.getBoundingClientRect(); return !box || (a.bottom >= box.top + 10 && a.top <= box.bottom - 10); });
+  const key = show.map(x => x[1]).join('|');
+  if (fresh || layer.dataset.key !== key) {
+    layer.dataset.key = key; layer.className = fresh ? '' : 'still';
+    layer.innerHTML = show.map(([, text], n) => `<i style="animation-delay:${n * 1.3}s"></i><div style="animation-delay:${n * 1.3}s"><b>${n + 1}</b><span>${text}</span></div>`).join('');
   }
   const W = document.documentElement.clientWidth;
-  found.forEach(([el, text, side], n) => {
-    const a = el.getBoundingClientRect(), box = el.closest('.scr')?.getBoundingClientRect();
-    if (box && (a.bottom < box.top + 10 || a.top > box.bottom - 10)) return;
-    const ring = document.createElement('i'), tag = document.createElement('div');
-    ring.style.cssText = `left:${a.left - 5}px;top:${a.top + scrollY - 5}px;width:${a.width + 10}px;height:${a.height + 10}px`;
-    tag.innerHTML = `<b>${n + 1}</b><span>${text}</span>`; layer.append(ring, tag);
-    const h = tag.offsetHeight, w = tag.offsetWidth, above = side !== 'down' && a.top - h - 12 > 4;
+  show.forEach(([el, , side], n) => {
+    const a = el.getBoundingClientRect(), ring = layer.children[2 * n], tag = layer.children[2 * n + 1];
+    Object.assign(ring.style, { left: a.left - 5 + 'px', top: a.top + scrollY - 5 + 'px', width: a.width + 10 + 'px', height: a.height + 10 + 'px' });
+    const h = tag.offsetHeight, w = tag.offsetWidth, above = side !== 'down' && a.top + scrollY - h - 12 > 4;
     tag.style.left = Math.max(8, Math.min(W - w - 8, a.left + a.width / 2 - w / 2)) + 'px';
     tag.style.top = (above ? a.top + scrollY - h - 14 : a.bottom + scrollY + 14) + 'px'; tag.className = above ? 'up' : 'down';
     tag.style.setProperty('--x', Math.max(16, Math.min(w - 16, a.left + a.width / 2 - parseFloat(tag.style.left))) + 'px');
@@ -486,7 +491,7 @@ const act = {
     s.step = 4; s.fam = kid().abs ? 1 : s.fam; s.pv = 'home'; here().forEach(k => { k.need = null; });
     if (s.kids[1].abs === null && s.tour === null) s.fam = 1;
     push('Does your child need a place tomorrow?', 'Braucht Ihr Kind morgen einen Platz?');
-    const me = s.fam; stream(here().filter(k => k.i !== me && k.preset !== null).map(k => () => { if (s.step !== 4) return false; if (k.need === null) k.need = k.preset; }), 450);
+    const me = s.fam; stream(here().filter(k => k.i !== me && k.preset !== null).map(k => () => { if (s.step !== 4) return false; if (k.need === null) k.need = k.preset; }), s.tour === null ? 450 : 1000);
   },
   need(v) { const k = kid(); k.need = v === '1'; if (k.need) tell(`${k.name} needs a place`, `${k.name} braucht einen Platz`, 'sick'); else tell(`${k.name} can stay home`, `${k.name} kann zu Hause bleiben`, 'sick'); },
   makelist() { if (s.when === 'eve') here().forEach(k => { if (k.need === null && k.preset === false) k.need = false; }); run++; s.queue = s.base = R.rank(asking(), s.rules); s.step = 5; s.toast = s.undo = s.moved = null; s.push = null; },
@@ -589,7 +594,7 @@ function drawHouses(A) {
   const inn = s.kids.filter(k => A.has(k.name)), out = s.kids.filter(k => !A.has(k.name));
   $('houses').innerHTML = `<section class="house kita"><h2><span>${L('At the Kita tomorrow', 'Morgen in der Kita')}</span><b>${inn.length}</b></h2><ul>${inn.map(k => one(k)).join('')}</ul></section><section class="house home"><h2><span>${L('Not there', 'Nicht da')}</span><b>${out.length}</b></h2><ul>${out.map(k => one(k, true)).join('')}</ul></section>`;
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  document.querySelectorAll('.kid').forEach(e => { const a = old[e.id], b = e.getBoundingClientRect(); if (a && Math.hypot(a.left - b.left, a.top - b.top) > 3) e.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.3,1.2,.4,1)' }); });
+  document.querySelectorAll('.kid').forEach(e => { const a = old[e.id], b = e.getBoundingClientRect(); if (a && Math.hypot(a.left - b.left, a.top - b.top) > 3) e.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,1.2,.4,1)' }); });
 }
 function draw() {
   document.documentElement.lang = lang;
@@ -609,7 +614,7 @@ function draw() {
   set('nav', nav.map(([v, ic, t, n]) => `<button id="b-nav${v}" data-a="view" data-v="${v}" ${s.view === v ? 'aria-current="page"' : ''}>${I(ic)}${t}${n ? `<span class="n">${n}</span>` : ''}</button>`).join(''));
   set('pane', pushCard(s.kpush, 'kgo', L('New from parents', 'Neu von den Eltern')) + PAGES[s.view]());
   drawPhone();
-  const step = s.tour + '|' + (s.tour === 7 ? s.pa.r : ''); pins(step !== pinned); pinned = step; clearTimeout(settle); settle = setTimeout(() => pins(false), 620);
+  const step = s.tour + '|' + (s.tour === 7 ? s.pa.r : ''); pins(step !== pinned); pinned = step; clearTimeout(settle); settle = setTimeout(() => pins(false), 960);
 }
 let settle = 0;
 addEventListener('hashchange', () => { if (['#de', '#en'].includes(location.hash)) { setLang(location.hash.slice(1)); draw(); } });
