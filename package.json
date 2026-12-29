@@ -2,5 +2,5 @@
   "name": "kita-sick-day",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "test": "node --test tests/ranking.test.js" }
+  "scripts": { "test": "node --test ranking.test.js" }
 }

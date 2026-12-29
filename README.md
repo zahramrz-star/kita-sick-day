@@ -12,7 +12,7 @@ A service for daycare centres (Kitas) in Berlin. When an educator is absent, it 
 - **On your computer:** download the repository and open `index.html`
 - **Run the tests:** `npm test` (needs Node.js 18 or newer)
 
-The demo works in English and German; add `#de` to the link to open it in German. Start with the two-minute tour, then play the Kita on the left and a parent on the phone.
+The demo opens in German; add `#en` to the link for English. Start with the two-minute tour, then play the Kita on the left and a parent on the phone. Notifications appear on both sides, with a sound you can turn off.
 
 ## The problem
 
@@ -35,12 +35,14 @@ flowchart TD
 
 ## Priority rules (draft)
 
-1. Children management marks as "must attend", for example because of support needs
-2. Children whose parents all work, including working single parents; studies and training count as work
-3. Within each work group, children who finished settling in more recently
-4. Fairness: a child who stayed home on the last shortage day moves to the front of their work group
+1. Children with a special need have a fixed place
+2. Working single parents, then families where both parents work; studies and training count as work
+3. Children who stayed home last time move up
+4. If still equal: children who settled in more recently
 
-These rules still need to be tested with Kita managers and parent representatives.
+"First come, first served" is deliberately not used: it rewards the fastest phone, not the greatest need. The number of places always stays the same: when management takes a child off the list, the first child on the waiting list moves up.
+
+These rules still need to be agreed with an operator and parent representatives.
 
 ## Planned for the first version
 
@@ -56,7 +58,7 @@ These rules still need to be tested with Kita managers and parent representative
 
 ## Key product decisions
 
-See [docs/decisions.md](docs/decisions.md) for the full list.
+See [DECISIONS.md](DECISIONS.md) for the full list.
 
 | Decision | Reason |
 | --- | --- |
@@ -88,11 +90,12 @@ Measure the current process first, otherwise there is nothing to compare with.
 
 | Path | Content |
 | --- | --- |
-| `index.html` | Clickable demo, no backend |
-| `ranking.js` | Priority rules, separate from the interface |
-| `tests/` | Tests for the priority rules |
-| `docs/product-brief.md` | Users, scope, competitors, risks |
-| `docs/decisions.md` | Why the product works the way it does |
+| `index.html`, `style.css`, `app.js` | Clickable demo, no backend, no tracking, no external requests |
+| `ranking.js` | Priority rules and waiting list logic, separate from the interface |
+| `ranking.test.js` | Tests for the rules and the list |
+| `*.woff2` | Fonts, served locally so that no data goes to third parties |
+| [PRODUCT-BRIEF.md](PRODUCT-BRIEF.md) | Users, scope, competitors, risks |
+| [DECISIONS.md](DECISIONS.md) | Why the product works the way it does |
 
 ## Privacy
 
