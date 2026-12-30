@@ -69,7 +69,7 @@ const fresh = () => ({
     { f: 3, topic: 'pickup', to: 'kita', by: 'k', m: ['Thank you, noted.', 'Danke, ist notiert.'] }]
 });
 
-let lang = location.hash === '#en' ? 'en' : 'de', s = { ...fresh(), hello: true }, sound = true, audio = null, run = 0;
+let lang = location.hash === '#en' ? 'en' : location.hash === '#de' || /^de/i.test(navigator.language) ? 'de' : 'en', s = { ...fresh(), hello: true }, sound = true, audio = null, run = 0;
 const L = (e, d) => lang === 'de' ? d : e, P = pair => pair ? L(pair[0], pair[1]) : '';
 
 /* ---------- words ---------- */
@@ -421,7 +421,9 @@ function pins(fresh) {
     tag.style.setProperty('--x', Math.max(16, Math.min(w - 16, a.left + a.width / 2 - parseFloat(tag.style.left))) + 'px');
   });
 }
-const welcome = () => `<div class="veil"><div class="hello" role="dialog" aria-modal="true" aria-labelledby="hi"><h2 id="hi">${L('Welcome!', 'Willkommen!')}</h2><p>${L('This demo shows one day at the Kita from both sides. You see three things:', 'Diese Demo zeigt einen Kita-Tag von beiden Seiten. Sie sehen drei Bereiche:')}</p><ol>
+// Both languages are always visible and the active one is filled, so nobody has to guess what the button does.
+const langSwitch = id => [['de', 'Deutsch'], ['en', 'English']].map(([v, t]) => `<button id="b-lang${id}${v}" data-a="lang" data-v="${v}" lang="${v}" aria-pressed="${lang === v}">${t}</button>`).join('');
+const welcome = () => `<div class="veil"><div class="hello" role="dialog" aria-modal="true" aria-labelledby="hi"><div class="row sp"><h2 id="hi">${L('Welcome!', 'Willkommen!')}</h2><div class="lang" role="group" aria-label="Sprache / Language">${langSwitch('hi')}</div></div><p>${L('This demo shows one day at the Kita from both sides. You see three things:', 'Diese Demo zeigt einen Kita-Tag von beiden Seiten. Sie sehen drei Bereiche:')}</p><ol>
   <li><span class="pic">${face(s.kids[3])}${face(s.kids[2])}</span><div><h3>${L('The children', 'Die Kinder')}</h3><p>${L('Who comes tomorrow, and who does not.', 'Wer morgen kommt und wer nicht.')}</p></div></li>
   <li><span class="pic">${LOGO}</span><div><h3>${L('The Kita', 'Die Kita')}</h3><p>${L('This is where you plan and inform families.', 'Hier planen Sie und informieren die Familien.')}</p></div></li>
   <li><span class="pic"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="17" y="6" width="26" height="48" rx="6" fill="#1b2747"/><rect x="20" y="10" width="20" height="38" rx="2" fill="#e9efff"/><path d="M23 16h14v7H23z" fill="#1f4fd1"/></svg></span><div><h3>${L('The parents’ phone', 'Das Handy der Eltern')}</h3><p>${L('Messages arrive here, with a sound.', 'Hier kommen die Nachrichten an, mit Ton.')}</p></div></li></ol>
@@ -472,7 +474,7 @@ function setLang(l) {
 const act = {
   free() { s.hello = false; }, chap(v) { tourTo(+v); },
   tour() { tourTo(0); }, tnext() { if (s.tour < TOUR().length - 1) tourTo(s.tour + 1); else act.tend(); }, tback() { tourTo(s.tour - 1); }, tend() { act.reset(); scrollTo({ top: 0, behavior: 'instant' }); },
-  lang() { setLang(lang === 'de' ? 'en' : 'de'); try { history.replaceState(null, '', '#' + lang); } catch { /* some previews do not allow changing the address */ } }, snd() { sound = !sound; if (sound) ding(); }, reset() { s = fresh(); run++; },
+  lang(v) { setLang(v); try { history.replaceState(null, '', '#' + lang); } catch { /* some previews do not allow changing the address */ } }, snd() { sound = !sound; if (sound) ding(); }, reset() { s = fresh(); run++; },
   view(v) { if (s.tour === 0 && v === 'sick') return tourTo(1); s.view = v; s.tour = null; if (v === 'cal') { s.cd = null; s.cm = 5; s.pv = 'cal'; } if (v === 'pick') s.pv = 'pick'; if (v === 'news') s.nv = 'list'; if (v === 'chat') { s.fam = s.open; s.pv = 'chat'; s.to = 'kita'; } },
   goto(v) { const [p, x] = v.split(':'); if (p === 'chat') s.open = +x; act.view(p); if (p === 'news') s.nv = +x; },
   kgo(v) { act.view(v); }, pgo(v) { s.pv = v; },
@@ -602,7 +604,7 @@ function draw() {
   $('title').textContent = L('One app for the whole Kita day', 'Eine App für den ganzen Kita-Tag');
   $('count').textContent = s.step === 5 || isDone() ? L(`${A.size} children come tomorrow`, `Morgen kommen ${A.size} Kinder`) : s.step === 4 ? L(`${A.size} children may need a place, ${s.places} are available`, `${A.size} Kinder brauchen vielleicht einen Platz, ${s.places} sind frei`) : L(`${A.size} children expected tomorrow`, `Morgen werden ${A.size} Kinder erwartet`);
   $('tourbtn').textContent = L('Start tour', 'Tour starten'); $('tourbtn').hidden = s.tour !== null;
-  $('snd').textContent = sound ? L('Sound on', 'Ton an') : L('Sound off', 'Ton aus'); $('lang').textContent = L('Deutsch', 'English'); $('reset').textContent = L('Start again', 'Neu starten');
+  $('snd').textContent = sound ? L('Sound on', 'Ton an') : L('Sound off', 'Ton aus'); $('lang').innerHTML = langSwitch(''); $('reset').textContent = L('Start again', 'Neu starten');
   $('kcap').textContent = L('What the Kita sees', 'Das sieht die Kita'); $('pcap').textContent = L('Phone of the parents of', 'Handy der Eltern von');
   $('foot').textContent = L('Demo. All families, names and answers are invented. Nothing is sent or saved.', 'Demo. Alle Familien, Namen und Antworten sind erfunden. Es wird nichts verschickt oder gespeichert.');
   drawHouses(A);
@@ -616,6 +618,9 @@ function draw() {
   drawPhone();
   const step = s.tour + '|' + (s.tour === 7 ? s.pa.r : ''); pins(step !== pinned); pinned = step; clearTimeout(settle); settle = setTimeout(() => pins(false), 960);
 }
+// Some phones translate pages by themselves, word by word, and the result is wrong. The page asks browsers not to.
+// If one does it anyway, the probe text changes, and the app shows its own English.
+new MutationObserver(() => { if (lang === 'de' && /morning/i.test($('probe').textContent)) { setLang('en'); draw(); } }).observe($('probe'), { childList: true, characterData: true, subtree: true });
 let settle = 0;
 addEventListener('hashchange', () => { if (['#de', '#en'].includes(location.hash)) { setLang(location.hash.slice(1)); draw(); } });
 addEventListener('resize', () => pins(false)); document.addEventListener('scroll', e => { if (e.target.classList?.contains('scr')) pins(false); }, true);

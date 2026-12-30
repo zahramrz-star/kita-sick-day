@@ -149,3 +149,7 @@ details p+p,details p+ol{margin-top:8px}.nums{list-style:decimal;padding-left:20
 footer{padding-bottom:30px;font-size:14px}
 @media(max-width:699px){.phone{height:720px;max-width:400px;margin:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* language switch, and the hidden text that shows if a browser translates the page */
+.lang{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}.lang button{min-height:42px;padding:0 14px;font-weight:700}.lang [aria-pressed=true]{background:var(--ink);color:#fff}
+#probe{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
