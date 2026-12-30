@@ -141,21 +141,25 @@ const span = e => e.to ? L(`until ${date(e.to)}`, `bis ${date(e.to)}`) : [LONG()
 
 /* ---------- notifications ---------- */
 // The text stays general, because other people can see a lock screen.
-const push = (e, d, to = 'home') => { s.push = { m: [e, d], to }; };
+// ask = the parents must answer something. It has its own, longer sound.
+const push = (e, d, to = 'home', ask = false) => { s.push = { m: [e, d], to, ask }; };
 const tell = (e, d, to) => { s.kpush = { m: [e, d], to }; };
-function ding() {
+const NEWS = [[784, 0], [1175, .14]], ASK = [[784, 0], [988, .16], [1319, .32], [784, 1], [988, 1.16], [1319, 1.32]];
+function ding(ask = false) {
   if (!sound) return;
   try {
+    // iPhones play web sounds only with the ringer on. This asks for normal playback, like a video.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    [[784, 0], [1175, .14]].forEach(([f, d]) => {
+    (ask ? ASK : NEWS).forEach(([f, d]) => {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
-      o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+      o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(ask ? .35 : .25, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .5);
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .55);
     });
-    navigator.vibrate?.(120);
+    navigator.vibrate?.(ask ? [200, 120, 200] : 120);
   } catch { /* sound is optional */ }
 }
-const pushCard = (p, a, label) => p ? `<button class="push" id="b-${a}" data-a="${a}" data-v="${p.to}">${LOGO}<span><small>${label}</small>${P(p.m)}</span></button>` : '';
+const pushCard = (p, a, label) => p ? `<button class="push ${p.ask ? 'ask' : ''}" id="b-${a}" data-a="${a}" data-v="${p.to}">${LOGO}<span><small>${label}</small>${P(p.m)}</span></button>` : '';
 
 /* ---------- Kita: pages ---------- */
 const PAGES = {
@@ -484,7 +488,7 @@ const act = {
   less() { s.places = Math.max(1, s.places - 1); }, more() { s.places = Math.min(here().length, s.places + 1); }, when(v) { s.when = v; },
   askhelp() {
     s.step = 3; const a = helpers(); a.forEach(k => { k.vol = null; });
-    if (a.length) { if (!kid().days.includes(2)) s.fam = a[0].i; s.pv = 'home'; push('Can you help tomorrow?', 'Können Sie morgen helfen?'); }
+    if (a.length) { if (!kid().days.includes(2)) s.fam = a[0].i; s.pv = 'home'; push('Can you help tomorrow?', 'Können Sie morgen helfen?', 'home', true); }
   },
   vol(v) { const k = kid(); k.vol = v === '1'; if (k.vol) tell(`${k.name}'s parents can help tomorrow`, `Die Eltern von ${k.name} können morgen helfen`, 'sick'); else tell(`${k.name}'s parents cannot help this time`, `Die Eltern von ${k.name} können diesmal nicht helfen`, 'sick'); },
   allcome() { s.outcome = 'all'; s.step = 6; s.queue = null; s.pv = 'home'; push('News about tomorrow', 'Neuigkeiten zu morgen'); },
@@ -492,7 +496,7 @@ const act = {
     if (s.when === 'am') return act.makelist();
     s.step = 4; s.fam = kid().abs ? 1 : s.fam; s.pv = 'home'; here().forEach(k => { k.need = null; });
     if (s.kids[1].abs === null && s.tour === null) s.fam = 1;
-    push('Does your child need a place tomorrow?', 'Braucht Ihr Kind morgen einen Platz?');
+    push('Does your child need a place tomorrow?', 'Braucht Ihr Kind morgen einen Platz?', 'home', true);
     const me = s.fam; stream(here().filter(k => k.i !== me && k.preset !== null).map(k => () => { if (s.step !== 4) return false; if (k.need === null) k.need = k.preset; }), s.tour === null ? 450 : 1000);
   },
   need(v) { const k = kid(); k.need = v === '1'; if (k.need) tell(`${k.name} needs a place`, `${k.name} braucht einen Platz`, 'sick'); else tell(`${k.name} can stay home`, `${k.name} kann zu Hause bleiben`, 'sick'); },
@@ -500,7 +504,7 @@ const act = {
   off(n) { const up = wait()[0]; if (up) shift(R.takeOff(s.queue, s.places, n), up.name, [`${n} is off the list. ${up.name} moves up.`, `${n} ist raus. ${up.name} rückt nach.`]); },
   in(n) { const before = come(), q = R.bringIn(s.queue, s.places, n), out = before.find(k => !R.coming(q, s.places).includes(k)); if (out) shift(q, n, [`${n} gets a place. ${out.name} moves to the waiting list.`, `${n} bekommt einen Platz. ${out.name} rückt auf die Warteliste.`]); },
   undo() { if (s.undo) { s.queue = s.undo; s.undo = s.toast = s.moved = null; } }, orig() { s.queue = s.base; s.undo = s.toast = s.moved = null; },
-  sback() { run++; s.push = s.kpush = null; s.step = { 1: 0, 3: 1, 4: 3, 5: s.when === 'am' ? 3 : 4 }[s.step] ?? 0; s.queue = s.base = s.toast = null; if (s.step === 0) s.sick = null; if (s.step === 4) push('Does your child need a place tomorrow?', 'Braucht Ihr Kind morgen einen Platz?'); },
+  sback() { run++; s.push = s.kpush = null; s.step = { 1: 0, 3: 1, 4: 3, 5: s.when === 'am' ? 3 : 4 }[s.step] ?? 0; s.queue = s.base = s.toast = null; if (s.step === 0) s.sick = null; if (s.step === 4) push('Does your child need a place tomorrow?', 'Braucht Ihr Kind morgen einen Platz?', 'home', true); },
   sendlist() { s.outcome = 'list'; s.step = 6; s.toast = s.undo = s.moved = null; s.pv = 'home'; const w = wait(); if (w.length && s.tour === null) s.fam = w[0].i; push('Your answer for tomorrow is here', 'Ihre Antwort für morgen ist da'); },
   give() { const n = kid().name, up = wait()[0]; s.queue = R.giveBack(s.queue, n); s.given.push(n); s.moved = up?.name ?? null; if (up) tell(`${n} gave the place back. ${up.name} gets it.`, `${n} hat den Platz zurückgegeben. ${up.name} bekommt ihn.`, 'sick'); else tell(`${n} gave the place back.`, `${n} hat den Platz zurückgegeben.`, 'sick'); },
   urgent() { const n = kid().name; say({ f: s.fam, by: 'p', m: [`Please call me. We urgently need a place for ${n} tomorrow.`, `Bitte rufen Sie mich an. Wir brauchen morgen dringend einen Platz für ${n}.`] }); s.open = s.fam; s.pv = 'chat'; s.to = 'kita'; tell(`Urgent: ${n} needs a place`, `Dringend: ${n} braucht einen Platz`, 'chat'); },
@@ -629,7 +633,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const a = b.dataset.a; if (!['lang', 'snd'].includes(a)) s.push = s.kpush = null;
   const before = [s.push, s.kpush]; act[a](b.dataset.v);
-  if ((s.push && s.push !== before[0]) || (s.kpush && s.kpush !== before[1])) ding();
+  if ((s.push && s.push !== before[0]) || (s.kpush && s.kpush !== before[1])) ding(!!s.push?.ask && s.push !== before[0]);
   draw();
 });
 document.addEventListener('input', e => {

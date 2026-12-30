@@ -153,3 +153,6 @@ footer{padding-bottom:30px;font-size:14px}
 /* language switch, and the hidden text that shows if a browser translates the page */
 .lang{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}.lang button{min-height:42px;padding:0 14px;font-weight:700}.lang [aria-pressed=true]{background:var(--ink);color:#fff}
 #probe{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+
+/* a question to the parents rings and shakes */
+.push.ask>:first-child{animation:ring .5s .35s 2}@keyframes ring{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
